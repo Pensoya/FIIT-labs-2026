@@ -5,6 +5,9 @@
 #include <locale.h>
 #include <unistd.h>
 
+#define TESTS_CNT 3
+#define MAXN 250
+
 void allcopy(int *dst, const int *src, int n) {
     for (int i = 0; i < n; i++) {
         dst[i] = src[i];
@@ -101,20 +104,10 @@ int main() {
     srand(time(NULL));
     clock_t start, end;
     int n, n1, flag, limit, fprint;
+    const int sizes[TESTS_CNT] = {5, 50, MAXN};
     double srz;
-    printf("Введите количество чисел: \n");
-    scan_int(&n);
-    if (n>1000) {
-        limit = 100;
-    } else {
-        limit = 10000;
-    }
     printf("Введите ограничение значений чисел: \n");
     scan_int(&n1);
-    if (n<=0) {
-        printf("Ошибка ввода!\n");
-        exit(1);
-    }
     if (n1<=0) {
         printf("Ошибка ввода!\n");
         exit(1);
@@ -125,65 +118,53 @@ int main() {
         printf("Ошибка ввода!\n");
         exit(1);
     }
-    int *a = (int *)malloc(sizeof(int) * n);
-    int *b = (int *)malloc(sizeof(int) * n);
-    if (a == NULL) {
+    int *a = (int *)malloc(sizeof(int) * MAXN);
+    int *b = (int *)malloc(sizeof(int) * MAXN);
+    if (a == NULL || b == NULL) {
         printf("Не удалось выделить память.\n");
         exit(1);
     }
-    for (int i = 0; i<n; i++) {
-        a[i] = rand()%n1;
-    }
-    if (fprint == 0) {
-        print1d(a, n);
-    }
-    allcopy(b, a, n);
     while (f==0) {
-        srz = 0.0;
         printf("Выберите сортировку: \n 1. Сортировка выбором\n 2. Сортировка Хоара\n 3. Сортировка подсчётом\n");
         scan_int(&flag);
-        switch (flag) {
-            case 1:
-                for (int i = 0; i<limit; i++) {
-                    allcopy(a, b, n);
-                    start = clock();
-                    Sort1(a, n);
-                    end = clock();
-                    srz += (((double)(end - start)) / CLOCKS_PER_SEC)*1000;
-                }
-                srz /= limit;
-                printf("Программа выполнилась за %.6lf мс.\n", srz);
-                break;
-            case 2:
-                for (int i = 0; i<limit; i++) {
-                    allcopy(a, b, n);
-                    start = clock();
-                    qSort(a, 0, n-1);
-                    end = clock();
-                    srz += (((double)(end - start)) / CLOCKS_PER_SEC)*1000;
-                }
-                srz /= limit;
-                printf("Программа выполнилась за %.6lf мс.\n", srz);
-                break;
-            case 3:
-                for (int i = 0; i<limit; i++) {
-                    allcopy(a, b, n);
-                    start = clock();
-                    Sort3(a, n, n1);
-                    end = clock();
-                    srz += (((double)(end - start)) / CLOCKS_PER_SEC)*1000;
-                }
-                srz /= limit;
-                printf("Программа выполнилась за %.6lf мс.\n", srz);
-                break;
-            default:
-                printf("Ошибка ввода!\n");
-                break;
+        if (flag < 1 || flag > 3) {
+            printf("Ошибка ввода!\n");
+            continue;
         }
-        if (fprint == 0) {
-            print1d(a, n);
+        for (int t = 0; t < TESTS_CNT; t++) {
+            n = sizes[t];
+            limit = 10;
+            for (int i = 0; i<n; i++) {
+                a[i] = rand()%n1;
+            }
+            if (fprint == 0) {
+                print1d(a, n);
+            }
+            allcopy(b, a, n);
+            srz = 0.0;
+            for (int i = 0; i<limit; i++) {
+                allcopy(a, b, n);
+                start = clock();
+                switch (flag) {
+                    case 1:
+                        Sort1(a, n);
+                        break;
+                    case 2:
+                        qSort(a, 0, n-1);
+                        break;
+                    case 3:
+                        Sort3(a, n, n1);
+                        break;
+                }
+                end = clock();
+                srz += (((double)(end - start)) / CLOCKS_PER_SEC)*1000;
+            }
+            srz /= limit;
+            printf("Тест %d: n = %d, программа выполнилась за %.6lf мс.\n", t + 1, n, srz);
+            if (fprint == 0) {
+                print1d(a, n);
+            }
         }
-        allcopy(a, b, n);
         printf("Продолжить? (0 - да, 1 - нет)\n");
         scan_int(&f);
         if (f>1) {
